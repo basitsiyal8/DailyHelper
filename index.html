@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Helper — small tools for everyday problems</title>
+  <meta name="description" content="Offline tools for everyday problems: bills, splitting costs, chores, shopping, dinner and decisions." />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🧰</span>
+      <div class="brand-text">
+        <h1>Daily Helper</h1>
+        <p class="tagline">Small tools for everyday problems. Works offline and saves on this device.</p>
+      </div>
+    </div>
+    <label class="currency-picker">
+      <span>Currency</span>
+      <select id="currency-select">
+        <option value="USD">$ USD</option>
+        <option value="EUR">€ EUR</option>
+        <option value="GBP">£ GBP</option>
+        <option value="INR">₹ INR</option>
+        <option value="BDT">৳ BDT</option>
+        <option value="PKR">₨ PKR</option>
+        <option value="NGN">₦ NGN</option>
+      </select>
+    </label>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" type="button" role="tab" aria-selected="true" data-view="money">Money &amp; bills</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-view="home">Home &amp; chores</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-view="decisions">Decisions &amp; planning</button>
+  </nav>
+
+  <main id="main">
+    <!-- ============================ MONEY ============================ -->
+    <section class="view active" id="view-money">
+      <h2 class="view-title">Money &amp; bills</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Bills this month</h3>
+          <p class="muted">Add recurring bills. “Paid” resets automatically when a new month starts.</p>
+          <form class="row-form" id="bill-form" autocomplete="off">
+            <input id="bill-name" type="text" placeholder="Bill name (e.g. Electricity)" maxlength="40" required />
+            <input id="bill-amount" class="narrow" type="number" min="0" step="0.01" placeholder="Amount" required />
+            <input id="bill-day" class="narrow" type="number" min="1" max="31" step="1" placeholder="Due day" required />
+            <button class="btn" type="submit">Add bill</button>
+          </form>
+          <div class="summary" id="bills-summary"></div>
+          <ul class="list" id="bills-list"></ul>
+          <p class="empty" id="bills-empty">No bills yet — add your first one above.</p>
+        </article>
+
+        <article class="card">
+          <h3>Split the bill</h3>
+          <p class="muted">Total, number of people, tip. It handles the leftover cents for you.</p>
+          <div class="fields">
+            <label>Total <input id="split-total" type="number" min="0" step="0.01" value="0" /></label>
+            <label>People <input id="split-people" type="number" min="1" step="1" value="2" /></label>
+            <label>Tip % <input id="split-tip" type="number" min="0" step="1" value="10" /></label>
+          </div>
+          <div class="summary big" id="split-summary"></div>
+          <ul class="list compact" id="split-shares"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ HOME ============================ -->
+    <section class="view" id="view-home">
+      <h2 class="view-title">Home &amp; chores</h2>
+      <div class="grid">
+        <article class="card wide">
+          <h3>Chore rotation</h3>
+          <p class="muted">Chores rotate every Monday, so the same person doesn't get the same job two weeks in a row.</p>
+          <div class="split-cols">
+            <div>
+              <span class="inline-label" id="chores-label">Chores</span>
+              <form class="add-row" id="chore-form" autocomplete="off">
+                <input id="chore-input" type="text" placeholder="e.g. Wash dishes" maxlength="40" aria-labelledby="chores-label" required />
+                <button class="btn small" type="submit">Add</button>
+              </form>
+              <div class="chips" id="chores-chips"></div>
+            </div>
+            <div>
+              <span class="inline-label" id="people-label">People</span>
+              <form class="add-row" id="person-form" autocomplete="off">
+                <input id="person-input" type="text" placeholder="e.g. Alex" maxlength="30" aria-labelledby="people-label" required />
+                <button class="btn small" type="submit">Add</button>
+              </form>
+              <div class="chips" id="people-chips"></div>
+            </div>
+          </div>
+          <h4 id="rotation-title">This week</h4>
+          <ul class="list" id="rotation-list"></ul>
+          <p class="empty" id="rotation-empty">Add at least one chore and one person to build the rotation.</p>
+          <details class="next-week" id="rotation-next-wrap" hidden>
+            <summary>Next week</summary>
+            <ul class="list compact" id="rotation-next"></ul>
+          </details>
+        </article>
+
+        <article class="card">
+          <h3>Shopping list</h3>
+          <form class="row-form" id="shopping-form" autocomplete="off">
+            <input id="shopping-input" type="text" placeholder="e.g. Milk (2 L)" maxlength="60" required />
+            <button class="btn" type="submit">Add</button>
+          </form>
+          <ul class="list" id="shopping-list"></ul>
+          <p class="empty" id="shopping-empty">Your list is empty.</p>
+          <div class="card-footer">
+            <span class="muted" id="shopping-count"></span>
+            <button class="btn ghost small" type="button" id="shopping-clear">Clear checked</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>What's for dinner?</h3>
+          <p class="muted">Save your go-to meals, then let the app choose. It won't repeat the last pick.</p>
+          <form class="row-form" id="meal-form" autocomplete="off">
+            <input id="meal-input" type="text" placeholder="e.g. Pasta bake" maxlength="40" required />
+            <button class="btn" type="submit">Add meal</button>
+          </form>
+          <div class="chips" id="meals-chips"></div>
+          <button class="btn wide" type="button" id="meal-pick">Pick tonight's dinner</button>
+          <p class="big-result" id="meal-result" aria-live="polite"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================== DECISIONS ========================== -->
+    <section class="view" id="view-decisions">
+      <h2 class="view-title">Decisions &amp; planning</h2>
+      <div class="grid">
+        <article class="card wide">
+          <h3>What should I do first?</h3>
+          <p class="muted">Score each task's urgency and importance from 1 to 5. The app sorts them into four buckets and tells you what to do next.</p>
+          <form class="row-form todo-form" id="todo-form" autocomplete="off">
+            <input id="todo-text" type="text" placeholder="Task (e.g. Pay rent)" maxlength="80" required />
+            <label class="select-label">Urgency <select id="todo-urgency"></select></label>
+            <label class="select-label">Importance <select id="todo-importance"></select></label>
+            <button class="btn" type="submit">Add task</button>
+          </form>
+          <div class="next-up" id="next-up" hidden></div>
+          <div class="quadrants" id="quadrants"></div>
+          <p class="empty" id="todos-empty">No tasks yet — add one above.</p>
+          <details class="done-block" id="todos-done" hidden>
+            <summary id="todos-done-summary">Done</summary>
+            <ul class="todo-list" id="todos-done-list"></ul>
+            <button class="btn ghost small" type="button" id="todos-clear-done">Clear finished</button>
+          </details>
+        </article>
+
+        <article class="card wide">
+          <h3>Decision maker</h3>
+          <p class="muted">Compare options against the things that matter. Score each option 1–5 per criterion; the weight says how much that criterion counts.</p>
+          <div class="split-cols">
+            <div>
+              <span class="inline-label">Options</span>
+              <form class="add-row" id="option-form" autocomplete="off">
+                <input id="option-input" type="text" placeholder="e.g. Move to a new flat" maxlength="50" required />
+                <button class="btn small" type="submit">Add</button>
+              </form>
+              <div class="chips" id="options-chips"></div>
+            </div>
+            <div>
+              <span class="inline-label">Criteria &amp; weight</span>
+              <form class="add-row" id="criterion-form" autocomplete="off">
+                <input id="criterion-input" type="text" placeholder="e.g. Cost" maxlength="40" required />
+                <input id="criterion-weight" class="weight" type="number" min="1" max="10" step="1" value="3" title="Weight" aria-label="Criterion weight" />
+                <button class="btn small" type="submit">Add</button>
+              </form>
+              <div class="chips" id="criteria-chips"></div>
+            </div>
+          </div>
+          <div class="table-wrap" id="decision-table"></div>
+          <div id="decision-results"></div>
+        </article>
+
+        <article class="card">
+          <h3>Is it worth buying?</h3>
+          <p class="muted">Turn a price into a cost per use, and compare it with what you think one use is worth.</p>
+          <div class="fields">
+            <label>Price <input id="buy-price" type="number" min="0" step="0.01" value="0" /></label>
+            <label>Uses expected <input id="buy-uses" type="number" min="0" step="1" value="10" /></label>
+            <label>Target cost per use <input id="buy-target" type="number" min="0.01" step="0.01" value="1" /></label>
+          </div>
+          <div class="summary" id="buy-result"></div>
+          <p class="muted small" id="buy-note"></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Daily Helper · everything is stored only in this browser.</span>
+    <button class="btn ghost small" type="button" id="reset-data">Delete all saved data</button>
+  </footer>
+
+  <noscript>
+    <p class="noscript">Daily Helper needs JavaScript enabled to run.</p>
+  </noscript>
+
+  <script src="js/logic.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
